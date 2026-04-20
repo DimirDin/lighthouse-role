@@ -1,0 +1,6 @@
+---
+lighthouse_version: "v23.3.2"
+lighthouse_install_dir: "/opt/lighthouse"
+lighthouse_port: 8080
+lighthouse_user: "lighthouse"
+lighthouse_group: "lighthouse"

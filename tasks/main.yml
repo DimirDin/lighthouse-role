@@ -1,0 +1,44 @@
+---
+- name: Install dependencies (git, nginx)
+  ansible.builtin.yum:
+    name:
+      - git
+      - nginx
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Create Lighthouse user
+  ansible.builtin.user:
+    name: "{{ lighthouse_user }}"
+    group: "{{ lighthouse_group }}"
+    system: true
+    create_home: false
+
+- name: Clone Lighthouse repository
+  ansible.builtin.git:
+    repo: "{{ lighthouse_repo_url }}"
+    dest: "{{ lighthouse_install_dir }}"
+    version: "{{ lighthouse_version }}"
+  notify: Restart Nginx
+
+- name: Set permissions on Lighthouse directory
+  ansible.builtin.file:
+    path: "{{ lighthouse_install_dir }}"
+    state: directory
+    owner: "{{ lighthouse_user }}"
+    group: "{{ lighthouse_group }}"
+    recurse: true
+    mode: '0755'
+
+- name: Deploy Nginx configuration for Lighthouse
+  ansible.builtin.template:
+    src: lighthouse.conf.j2
+    dest: /etc/nginx/conf.d/lighthouse.conf
+    mode: '0644'
+  notify: Restart Nginx
+
+- name: Start and enable Nginx
+  ansible.builtin.systemd:
+    name: nginx
+    state: started
+    enabled: true

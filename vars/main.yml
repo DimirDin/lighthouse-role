@@ -1,0 +1,4 @@
+---
+lighthouse_service_name: "lighthouse"
+lighthouse_repo_url: "https://github.com/VKCOM/lighthouse.git"
+lighthouse_config_file: "{{ lighthouse_install_dir }}/lighthouse.conf"
